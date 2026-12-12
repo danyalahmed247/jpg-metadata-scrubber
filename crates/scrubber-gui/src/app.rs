@@ -318,9 +318,11 @@ impl ScrubberApp {
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
-                            RichText::new("🔒 Non-Destructive Mode: Originals are never overwritten")
-                                .color(Color32::from_rgb(74, 222, 128))
-                                .strong(),
+                            RichText::new(
+                                "🔒 Non-Destructive Mode: Originals are never overwritten",
+                            )
+                            .color(Color32::from_rgb(74, 222, 128))
+                            .strong(),
                         );
                     });
                 });
@@ -344,10 +346,7 @@ impl ScrubberApp {
                         }
                     });
 
-                    let can_open = self
-                        .output_dir
-                        .as_ref()
-                        .is_some_and(|p| p.exists());
+                    let can_open = self.output_dir.as_ref().is_some_and(|p| p.exists());
                     if ui
                         .add_enabled(can_open, egui::Button::new("Open Output Folder"))
                         .clicked()
@@ -366,17 +365,19 @@ impl ScrubberApp {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     let can_clean = !self.items.is_empty() && !self.is_cleaning;
-                    let clean_btn = egui::Button::new(
-                        RichText::new("Clean All to Output Folder").strong(),
-                    )
-                    .fill(Color32::from_rgb(15, 118, 110));
+                    let clean_btn =
+                        egui::Button::new(RichText::new("Clean All to Output Folder").strong())
+                            .fill(Color32::from_rgb(15, 118, 110));
 
                     if ui.add_enabled(can_clean, clean_btn).clicked() {
                         self.start_cleaning(ctx);
                     }
 
                     if ui
-                        .add_enabled(!self.is_cleaning && !self.items.is_empty(), egui::Button::new("Clear Queue"))
+                        .add_enabled(
+                            !self.is_cleaning && !self.items.is_empty(),
+                            egui::Button::new("Clear Queue"),
+                        )
                         .clicked()
                     {
                         self.items.clear();
@@ -395,7 +396,10 @@ impl ScrubberApp {
                         let frac = self.progress_done as f32 / self.progress_total as f32;
                         ui.add(
                             egui::ProgressBar::new(frac)
-                                .text(format!("Cleaning {}/{}...", self.progress_done, self.progress_total))
+                                .text(format!(
+                                    "Cleaning {}/{}...",
+                                    self.progress_done, self.progress_total
+                                ))
                                 .desired_width(240.0),
                         );
                     } else if let Some(banner) = &self.last_banner {
@@ -405,7 +409,10 @@ impl ScrubberApp {
                                 .strong(),
                         );
                     } else if !self.items.is_empty() {
-                        ui.label(format!("{} file(s) queued — click any row to inspect segments", self.items.len()));
+                        ui.label(format!(
+                            "{} file(s) queued — click any row to inspect segments",
+                            self.items.len()
+                        ));
                     }
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

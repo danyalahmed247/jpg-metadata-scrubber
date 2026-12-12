@@ -32,9 +32,9 @@ impl SafeOutputWriter {
         output_root_dir: &Path,
         cleaned_bytes: &[u8],
     ) -> Result<PathBuf> {
-        let file_name = input_path.file_name().ok_or_else(|| {
-            ScrubberError::UnsafeOutputPath(input_path.to_path_buf())
-        })?;
+        let file_name = input_path
+            .file_name()
+            .ok_or_else(|| ScrubberError::UnsafeOutputPath(input_path.to_path_buf()))?;
 
         let target_rel = match base_input_root {
             Some(root) => input_path
@@ -45,9 +45,9 @@ impl SafeOutputWriter {
         };
 
         let target_path = output_root_dir.join(&target_rel);
-        let target_parent = target_path.parent().ok_or_else(|| {
-            ScrubberError::UnsafeOutputPath(target_path.clone())
-        })?;
+        let target_parent = target_path
+            .parent()
+            .ok_or_else(|| ScrubberError::UnsafeOutputPath(target_path.clone()))?;
 
         fs::create_dir_all(target_parent)?;
 

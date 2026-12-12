@@ -96,7 +96,7 @@ pub fn build_orientation_app1(orientation: u16) -> Vec<u8> {
     let mut out = Vec::with_capacity(36);
     out.extend_from_slice(&[0xFF, 0xE1, 0x00, 0x22]); // APP1, Lp = 34
     out.extend_from_slice(b"Exif\0\0"); // 6 bytes
-    // Big-endian TIFF header (8 bytes)
+                                        // Big-endian TIFF header (8 bytes)
     out.extend_from_slice(b"MM\x00\x2A");
     out.extend_from_slice(&8u32.to_be_bytes());
     // IFD0: 1 entry (2 bytes)
@@ -131,7 +131,7 @@ pub fn sanitize_app14(payload: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     let color_transform = payload[11];
-    if !matches!(color_transform, 0 | 1 | 2) {
+    if !matches!(color_transform, 0..=2) {
         return None;
     }
 
@@ -195,7 +195,9 @@ mod tests {
         let mut icc = b"ICC_PROFILE\0\x01\x02".to_vec();
         icc.extend_from_slice(&[0x11, 0x22, 0x33]);
         assert!(is_valid_icc_profile(&icc));
-        assert!(!is_valid_icc_profile(b"MPF\0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"));
+        assert!(!is_valid_icc_profile(
+            b"MPF\0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+        ));
         assert!(!is_valid_icc_profile(b"ICC_PROFILE\0\x02\x01\x00")); // chunk_no > total
 
         let mut adobe = b"Adobe".to_vec();

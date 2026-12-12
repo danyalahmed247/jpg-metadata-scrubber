@@ -126,7 +126,10 @@ fn matrix_1_multi_segment_c2pa_and_ai_xmp() {
 fn matrix_2_photoshop_8bim_ducky_extended_xmp_and_com() {
     let base = encode_rgb_jpeg(48, 32, false);
     let mut injected = Vec::new();
-    injected.extend_from_slice(&make_segment(0xED, b"Photoshop 3.0\08BIM\x04\x0C\0\0\0\0\x00\x04TEST"));
+    injected.extend_from_slice(&make_segment(
+        0xED,
+        b"Photoshop 3.0\08BIM\x04\x0C\0\0\0\0\x00\x04TEST",
+    ));
     injected.extend_from_slice(&make_segment(0xEC, b"Ducky\0\x01\0\x04\0\0\0\x50"));
     injected.extend_from_slice(&make_segment(
         0xE1,
@@ -141,7 +144,11 @@ fn matrix_2_photoshop_8bim_ducky_extended_xmp_and_com() {
     assert!(!after.has_ducky);
     assert!(!after.has_xmp);
     assert_eq!(after.trailing_bytes_after_eoi, 0);
-    assert!(verify_pixels(&dirty, &cleaned.cleaned_bytes).unwrap().identical);
+    assert!(
+        verify_pixels(&dirty, &cleaned.cleaned_bytes)
+            .unwrap()
+            .identical
+    );
 }
 
 #[test]
@@ -170,7 +177,11 @@ fn matrix_3_wide_gamut_multi_chunk_icc_preserved_mpf_stripped() {
     assert_eq!(app2_chunks.len(), 2);
     assert_eq!(app2_chunks[0], icc1.as_slice());
     assert_eq!(app2_chunks[1], icc2.as_slice());
-    assert!(verify_pixels(&dirty, &cleaned.cleaned_bytes).unwrap().identical);
+    assert!(
+        verify_pixels(&dirty, &cleaned.cleaned_bytes)
+            .unwrap()
+            .identical
+    );
 }
 
 #[test]
@@ -210,7 +221,10 @@ fn matrix_5_progressive_multi_scan_mid_stream_metadata_and_trailing_bytes() {
         .filter(|(_, s)| s.marker == 0xDA)
         .map(|(i, _)| i)
         .collect();
-    assert!(sos_positions.len() > 1, "expected progressive multi-SOS JPEG");
+    assert!(
+        sos_positions.len() > 1,
+        "expected progressive multi-SOS JPEG"
+    );
 
     // Reassemble with a COM segment injected between two SOS scans and trailing bytes after EOI
     let mut dirty = Vec::new();
@@ -227,7 +241,11 @@ fn matrix_5_progressive_multi_scan_mid_stream_metadata_and_trailing_bytes() {
     assert!(after.is_progressive);
     assert_eq!(after.trailing_bytes_after_eoi, 0);
     assert!(!after.segments.iter().any(|s| s.name == "COM"));
-    assert!(verify_pixels(&dirty, &cleaned.cleaned_bytes).unwrap().identical);
+    assert!(
+        verify_pixels(&dirty, &cleaned.cleaned_bytes)
+            .unwrap()
+            .identical
+    );
 }
 
 #[test]
@@ -244,7 +262,11 @@ fn matrix_6_exif_orientation_safeguard() {
     let orient6 = inject_after_soi(&base, &make_exif_orientation(6));
     let clean6 = clean_jpeg(&orient6).unwrap();
     let parsed6 = parse_jpeg(&clean6.cleaned_bytes).unwrap();
-    let app1s: Vec<_> = parsed6.segments.iter().filter(|s| s.marker == 0xE1).collect();
+    let app1s: Vec<_> = parsed6
+        .segments
+        .iter()
+        .filter(|s| s.marker == 0xE1)
+        .collect();
     assert_eq!(app1s.len(), 1);
     assert_eq!(app1s[0].raw.len(), 36);
     assert!(!app1s[0].raw.windows(3).any(|w| w == b"Cam"));
@@ -267,16 +289,24 @@ fn matrix_7_non_overwrite_safety_and_collision_suffixing() {
     let cleaned = clean_jpeg(&raw).unwrap();
 
     // First write -> photos/cleaned/nested/hero.jpg
-    let out1 =
-        SafeOutputWriter::write_cleaned(&src_file, Some(&src_dir), &out_dir, &cleaned.cleaned_bytes)
-            .unwrap();
+    let out1 = SafeOutputWriter::write_cleaned(
+        &src_file,
+        Some(&src_dir),
+        &out_dir,
+        &cleaned.cleaned_bytes,
+    )
+    .unwrap();
     assert_eq!(out1, out_dir.join("nested/hero.jpg"));
     assert!(out1.exists());
 
     // Second write -> collision creates hero_1.jpg without touching hero.jpg
-    let out2 =
-        SafeOutputWriter::write_cleaned(&src_file, Some(&src_dir), &out_dir, &cleaned.cleaned_bytes)
-            .unwrap();
+    let out2 = SafeOutputWriter::write_cleaned(
+        &src_file,
+        Some(&src_dir),
+        &out_dir,
+        &cleaned.cleaned_bytes,
+    )
+    .unwrap();
     assert_eq!(out2, out_dir.join("nested/hero_1.jpg"));
     assert!(out2.exists());
 
@@ -289,22 +319,34 @@ fn matrix_7_non_overwrite_safety_and_collision_suffixing() {
     assert_eq!(fs::read(&src_file).unwrap(), raw);
 
     // discover_jpegs skips output_root_dir inside src_dir
-    let discovered = discover_jpegs(&[src_dir.clone()], Some(&out_dir)).unwrap();
+    let discovered = discover_jpegs(std::slice::from_ref(&src_dir), Some(&out_dir)).unwrap();
     assert_eq!(discovered.len(), 1);
-    assert_eq!(discovered[0].path, fs::canonicalize(&src_file).unwrap().components().collect::<std::path::PathBuf>().as_path().file_name().map(|_| discovered[0].path.clone()).unwrap());
+    assert_eq!(
+        discovered[0].path,
+        fs::canonicalize(&src_file)
+            .unwrap()
+            .components()
+            .collect::<std::path::PathBuf>()
+            .as_path()
+            .file_name()
+            .map(|_| discovered[0].path.clone())
+            .unwrap()
+    );
 }
 
 #[test]
 fn end_to_end_real_sample_if_present() {
-    let sample_path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test_sample/IMG_7326.jpg");
+    let sample_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test_sample/IMG_7326.jpg");
     if !sample_path.exists() {
         return;
     }
     let data = fs::read(&sample_path).unwrap();
     let res = clean_jpeg(&data).unwrap();
     let pv = verify_pixels(&data, &res.cleaned_bytes).unwrap();
-    assert!(pv.identical, "IMG_7326.jpg decoded pixels must be bit-identical");
+    assert!(
+        pv.identical,
+        "IMG_7326.jpg decoded pixels must be bit-identical"
+    );
 
     let after = inspect_jpeg(&res.cleaned_bytes).unwrap();
     assert!(!after.has_c2pa);

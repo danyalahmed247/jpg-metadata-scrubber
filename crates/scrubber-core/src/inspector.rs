@@ -98,9 +98,11 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
             0xD8 | 0xD9 | 0x01 | 0xC8 | 0xD0..=0xD7 => {
                 ("JPEG Stream".to_string(), PlannedAction::Keep, 0)
             }
-            0xDB | 0xC4 | 0xCC | 0xDD | 0xDC | 0xDE | 0xDF => {
-                ("Compression Table / Frame".to_string(), PlannedAction::Keep, 0)
-            }
+            0xDB | 0xC4 | 0xCC | 0xDD | 0xDC | 0xDE | 0xDF => (
+                "Compression Table / Frame".to_string(),
+                PlannedAction::Keep,
+                0,
+            ),
             0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {
                 if seg.payload.len() >= 6 && width.is_none() {
                     height = Some(u16::from_be_bytes([seg.payload[1], seg.payload[2]]));
@@ -131,7 +133,11 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                         rem,
                     )
                 } else {
-                    ("Non-JFIF APP0".to_string(), PlannedAction::Strip, seg.raw.len())
+                    (
+                        "Non-JFIF APP0".to_string(),
+                        PlannedAction::Strip,
+                        seg.raw.len(),
+                    )
                 }
             }
             0xE1 => {
@@ -153,16 +159,30 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                                     rem,
                                 )
                             } else {
-                                ("EXIF Metadata".to_string(), PlannedAction::Strip, seg.raw.len())
+                                (
+                                    "EXIF Metadata".to_string(),
+                                    PlannedAction::Strip,
+                                    seg.raw.len(),
+                                )
                             }
                         } else {
-                            ("EXIF Metadata".to_string(), PlannedAction::Strip, seg.raw.len())
+                            (
+                                "EXIF Metadata".to_string(),
+                                PlannedAction::Strip,
+                                seg.raw.len(),
+                            )
                         }
                     } else {
-                        ("EXIF Metadata".to_string(), PlannedAction::Strip, seg.raw.len())
+                        (
+                            "EXIF Metadata".to_string(),
+                            PlannedAction::Strip,
+                            seg.raw.len(),
+                        )
                     }
                 } else if seg.payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0")
-                    || seg.payload.starts_with(b"http://ns.adobe.com/xmp/extension/\0")
+                    || seg
+                        .payload
+                        .starts_with(b"http://ns.adobe.com/xmp/extension/\0")
                 {
                     has_xmp = true;
                     if let Some(dst) = scan_ai_digital_source_type(seg.payload) {
@@ -171,7 +191,11 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                             digital_source_type = Some(dst);
                         }
                     }
-                    ("XMP / Adobe History".to_string(), PlannedAction::Strip, seg.raw.len())
+                    (
+                        "XMP / Adobe History".to_string(),
+                        PlannedAction::Strip,
+                        seg.raw.len(),
+                    )
                 } else {
                     if let Some(dst) = scan_ai_digital_source_type(seg.payload) {
                         has_ai_source_tag = true;
@@ -179,7 +203,11 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                             digital_source_type = Some(dst);
                         }
                     }
-                    ("APP1 Metadata".to_string(), PlannedAction::Strip, seg.raw.len())
+                    (
+                        "APP1 Metadata".to_string(),
+                        PlannedAction::Strip,
+                        seg.raw.len(),
+                    )
                 }
             }
             0xE2 => {
@@ -188,7 +216,11 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                     icc_bytes += seg.raw.len();
                     ("ICC Color Profile".to_string(), PlannedAction::Keep, 0)
                 } else {
-                    ("APP2 Non-ICC (MPF/FPXR)".to_string(), PlannedAction::Strip, seg.raw.len())
+                    (
+                        "APP2 Non-ICC (MPF/FPXR)".to_string(),
+                        PlannedAction::Strip,
+                        seg.raw.len(),
+                    )
                 }
             }
             0xEB => {
@@ -196,14 +228,24 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                 c2pa_bytes += seg.raw.len();
                 c2pa_segments += 1;
                 app11_reassembled.extend_from_slice(seg.payload);
-                ("C2PA / JUMBF Provenance".to_string(), PlannedAction::Strip, seg.raw.len())
+                (
+                    "C2PA / JUMBF Provenance".to_string(),
+                    PlannedAction::Strip,
+                    seg.raw.len(),
+                )
             }
             0xEC => {
                 has_ducky = true;
-                ("Photoshop Ducky".to_string(), PlannedAction::Strip, seg.raw.len())
+                (
+                    "Photoshop Ducky".to_string(),
+                    PlannedAction::Strip,
+                    seg.raw.len(),
+                )
             }
             0xED => {
-                if seg.payload.starts_with(b"Photoshop 3.0\0") || find_subslice(seg.payload, b"8BIM").is_some() {
+                if seg.payload.starts_with(b"Photoshop 3.0\0")
+                    || find_subslice(seg.payload, b"8BIM").is_some()
+                {
                     has_photoshop_irb = true;
                 }
                 if let Some(dst) = scan_ai_digital_source_type(seg.payload) {
@@ -212,7 +254,11 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                         digital_source_type = Some(dst);
                     }
                 }
-                ("Photoshop 8BIM / IPTC".to_string(), PlannedAction::Strip, seg.raw.len())
+                (
+                    "Photoshop 8BIM / IPTC".to_string(),
+                    PlannedAction::Strip,
+                    seg.raw.len(),
+                )
             }
             0xEE => {
                 if let Some(sanitized) = sanitize_app14(seg.payload) {
@@ -229,11 +275,23 @@ pub fn inspect_jpeg(data: &[u8]) -> Result<InspectionReport> {
                         rem,
                     )
                 } else {
-                    ("Malformed APP14".to_string(), PlannedAction::Strip, seg.raw.len())
+                    (
+                        "Malformed APP14".to_string(),
+                        PlannedAction::Strip,
+                        seg.raw.len(),
+                    )
                 }
             }
-            0xFE => ("JPEG Comment".to_string(), PlannedAction::Strip, seg.raw.len()),
-            _ => ("Vendor / Extension Metadata".to_string(), PlannedAction::Strip, seg.raw.len()),
+            0xFE => (
+                "JPEG Comment".to_string(),
+                PlannedAction::Strip,
+                seg.raw.len(),
+            ),
+            _ => (
+                "Vendor / Extension Metadata".to_string(),
+                PlannedAction::Strip,
+                seg.raw.len(),
+            ),
         };
 
         estimated_removable_bytes += removable;
@@ -364,9 +422,13 @@ mod tests {
         // SOF0 800x600 3 components
         jpeg.extend_from_slice(&seg(
             0xC0,
-            &[8, 0x02, 0x58, 0x03, 0x20, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1],
+            &[
+                8, 0x02, 0x58, 0x03, 0x20, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
+            ],
         ));
-        jpeg.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, 0x7F]);
+        jpeg.extend_from_slice(&[
+            0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, 0x7F,
+        ]);
         jpeg.extend_from_slice(&[0xFF, 0xD9]);
 
         let report = inspect_jpeg(&jpeg).expect("inspect_jpeg should succeed");
@@ -392,8 +454,8 @@ mod tests {
 
     #[test]
     fn inspects_real_sample_if_present() {
-        let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../test_sample/IMG_7326.jpg");
+        let sample_path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test_sample/IMG_7326.jpg");
         if !sample_path.exists() {
             return;
         }
