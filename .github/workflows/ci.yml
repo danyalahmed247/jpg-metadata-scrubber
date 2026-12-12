@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-and-windows:
+    name: Rust Tests, Clippy & Windows Cross-Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: x86_64-pc-windows-gnu
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify version metadata consistency
+        run: |
+          ./scripts/bump_version.sh --self-test
+          ./scripts/bump_version.sh --check
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy (Linux host crates)
+        run: cargo clippy --workspace --exclude scrubber-gui --all-targets -- -D warnings
+
+      - name: Run Rust test suite (scrubber-core + scrubber-cli)
+        run: cargo test -p scrubber-core -p scrubber-cli
+
+      - name: Run Clippy (Windows GUI target)
+        run: cargo clippy -p scrubber-gui --target x86_64-pc-windows-gnu -- -D warnings
+
+  detect-android:
+    name: Detect Android Project
+    runs-on: ubuntu-latest
+    outputs:
+      has_android: ${{ steps.check.outputs.has_android }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for android/settings.gradle.kts
+        id: check
+        run: |
+          if [ -f "android/settings.gradle.kts" ]; then
+            echo "has_android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_android=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  android-apk:
+    name: Android NDK & Debug APK Check
+    needs: detect-android
+    if: needs.detect-android.outputs.has_android == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK & NDK r27
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "platform-tools"
+
+      - name: Setup Rust toolchain with Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Cache Gradle packages
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Build Android debug APK & verify 16KB ELF alignment
+        run: ./scripts/build_android.sh --debug
+
+      - name: Run Android lint and JVM unit tests
+        run: ./gradlew -p android lintDebug testDebugUnitTest

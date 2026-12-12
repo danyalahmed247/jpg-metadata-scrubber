@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Multi-Platform Build, Sign & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assert tag matches Cargo.toml & Android version
+        run: |
+          ./scripts/bump_version.sh --self-test
+          ./scripts/bump_version.sh --check --tag "${GITHUB_REF_NAME}"
+
+      - name: Determine release metadata
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" =~ -(alpha|beta|rc)\. ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f "android/settings.gradle.kts" ]; then
+            echo "has_android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_android=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install MinGW-w64 cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu, aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build & verify Windows binaries
+        run: ./scripts/build_windows.sh
+
+      - name: Build Linux CLI binary
+        run: cargo build --release -p scrubber-cli
+
+      - name: Package desktop release artifacts
+        run: |
+          mkdir -p release-assets
+          TAG="${{ steps.meta.outputs.tag }}"
+          cp dist/jpg-scrubber.exe "release-assets/jpg-scrubber-${TAG}-windows-x86_64.exe"
+          cp dist/jpg-scrubber-cli.exe "release-assets/jpg-scrubber-cli-${TAG}-windows-x86_64.exe"
+          cp target/release/jpg-scrubber-cli "release-assets/jpg-scrubber-cli-${TAG}-linux-x86_64"
+
+      - name: Setup JDK 21 (Android)
+        if: steps.meta.outputs.has_android == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK & NDK r27
+        if: steps.meta.outputs.has_android == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        if: steps.meta.outputs.has_android == 'true'
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "platform-tools"
+
+      - name: Cache Gradle packages
+        if: steps.meta.outputs.has_android == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install cargo-ndk
+        if: steps.meta.outputs.has_android == 'true'
+        run: cargo install cargo-ndk --locked
+
+      - name: Validate Android signing secrets & decode keystore
+        if: steps.meta.outputs.has_android == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for var in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!var:-}" ]; then
+              echo "ERROR: Required GitHub Secret '$var' is not set for signed Android release build." >&2
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build & sign Android release APKs
+        if: steps.meta.outputs.has_android == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./scripts/build_android.sh --release --require-signing
+          TAG="${{ steps.meta.outputs.tag }}"
+          cp "dist/jpg-scrubber-${TAG}-android-arm64-v8a.apk" release-assets/
+          cp "dist/jpg-scrubber-${TAG}-android-universal.apk" release-assets/
+
+      - name: Shred temporary Android keystore
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/release.jks" ]; then
+            shred -u "$RUNNER_TEMP/release.jks" || rm -f "$RUNNER_TEMP/release.jks"
+          fi
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          python3 - "${{ steps.meta.outputs.tag }}" <<'PY'
+          import re
+          import sys
+
+          tag = sys.argv[1]
+          ver = tag.lstrip("v")
+          with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+              text = f.read()
+
+          pattern = rf"(?ms)^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
+          m = re.search(pattern, text)
+          notes = m.group(1).strip() if m else f"Release {tag}"
+          with open("release-notes.md", "w", encoding="utf-8") as f:
+              f.write(notes + "\n")
+          PY
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          prerelease: ${{ steps.meta.outputs.prerelease }}
+          files: release-assets/*
