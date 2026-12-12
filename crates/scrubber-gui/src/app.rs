@@ -407,6 +407,14 @@ impl ScrubberApp {
                     } else if !self.items.is_empty() {
                         ui.label(format!("{} file(s) queued — click any row to inspect segments", self.items.len()));
                     }
+
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.label(
+                            RichText::new(concat!("v", env!("CARGO_PKG_VERSION")))
+                                .weak()
+                                .small(),
+                        );
+                    });
                 });
             });
     }
