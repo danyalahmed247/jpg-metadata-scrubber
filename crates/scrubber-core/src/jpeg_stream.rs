@@ -291,7 +291,10 @@ mod tests {
     fn rejects_non_jpeg() {
         let err = parse_jpeg(b"PNG\r\n\x1a\n").unwrap_err();
         assert!(matches!(err, ScrubberError::InvalidJpeg(_)));
-        assert!(matches!(parse_jpeg(&[0xFF]), Err(ScrubberError::InvalidJpeg(_))));
+        assert!(matches!(
+            parse_jpeg(&[0xFF]),
+            Err(ScrubberError::InvalidJpeg(_))
+        ));
     }
 
     #[test]
@@ -308,7 +311,10 @@ mod tests {
         assert_eq!(stream.segments[0].marker, 0xD8);
         assert_eq!(stream.segments[1].marker, 0xE0);
         assert_eq!(stream.segments[1].payload, &[0xAA, 0xBB]);
-        assert_eq!(stream.segments[1].raw, &[0xFF, 0xE0, 0x00, 0x04, 0xAA, 0xBB]);
+        assert_eq!(
+            stream.segments[1].raw,
+            &[0xFF, 0xE0, 0x00, 0x04, 0xAA, 0xBB]
+        );
         assert_eq!(stream.segments[2].marker, 0x01);
         assert_eq!(stream.segments[2].kind, SegmentKind::Standalone);
         assert_eq!(stream.segments[3].marker, 0xD9);
@@ -359,10 +365,7 @@ mod tests {
         let stream = parse_jpeg(&data).expect("should parse progressive multi-SOS JPEG");
 
         let markers: Vec<u8> = stream.segments.iter().map(|s| s.marker).collect();
-        assert_eq!(
-            markers,
-            vec![0xD8, 0xC4, 0xDA, 0xFE, 0xC4, 0xDA, 0xD9]
-        );
+        assert_eq!(markers, vec![0xD8, 0xC4, 0xDA, 0xFE, 0xC4, 0xDA, 0xD9]);
         assert_eq!(stream.trailing_bytes, &[0xDE, 0xAD, 0xBE, 0xEF]);
     }
 
@@ -398,8 +401,8 @@ mod tests {
 
     #[test]
     fn parses_real_sample_if_present() {
-        let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../test_sample/IMG_7326.jpg");
+        let sample_path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test_sample/IMG_7326.jpg");
         if !sample_path.exists() {
             return;
         }

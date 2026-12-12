@@ -42,5 +42,10 @@ done
 file "$ROOT_DIR/dist/jpg-scrubber.exe" | grep -qE "PE32\+ executable \(GUI\) x86-64.*for MS Windows"
 file "$ROOT_DIR/dist/jpg-scrubber-cli.exe" | grep -qE "PE32\+ executable \(console\) x86-64.*for MS Windows"
 
+(
+    cd "$ROOT_DIR/dist"
+    sha256sum jpg-scrubber.exe jpg-scrubber-cli.exe > SHA256SUMS.txt
+)
+
 echo ""
 echo "SUCCESS: Portable Windows binaries ready in $ROOT_DIR/dist/"

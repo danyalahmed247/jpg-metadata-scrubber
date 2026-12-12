@@ -73,7 +73,11 @@ fn make_synthetic_c2pa_photoshop_jpeg() -> Vec<u8> {
     icc_payload.extend_from_slice(b"FAKE_DISPLAY_P3_PROFILE_DATA");
     let app2_icc = build_segment(0xE2, &icc_payload);
 
-    inject_segments(&base, &[app11, app1_xmp, app13, ducky, app2_icc], b"TRAILING")
+    inject_segments(
+        &base,
+        &[app11, app1_xmp, app13, ducky, app2_icc],
+        b"TRAILING",
+    )
 }
 
 #[test]

@@ -2335,7 +2335,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "scrubber-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "jpeg-encoder",
@@ -2349,7 +2349,7 @@ dependencies = [
 
 [[package]]
 name = "scrubber-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "jpeg-decoder",
  "jpeg-encoder",
@@ -2361,7 +2361,7 @@ dependencies = [
 
 [[package]]
 name = "scrubber-gui"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "eframe",
  "egui",

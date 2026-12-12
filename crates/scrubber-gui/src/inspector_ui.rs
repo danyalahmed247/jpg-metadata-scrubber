@@ -26,7 +26,10 @@ pub fn render_inspector_panel(
     ui.separator();
 
     if let Some(err) = inspect_error {
-        ui.colored_label(Color32::from_rgb(239, 68, 68), format!("Parse error: {err}"));
+        ui.colored_label(
+            Color32::from_rgb(239, 68, 68),
+            format!("Parse error: {err}"),
+        );
         return;
     }
 
@@ -114,7 +117,11 @@ pub fn render_inspector_panel(
             ui,
             "Photoshop 8BIM (APP13)",
             r.has_photoshop_irb,
-            if r.has_photoshop_irb { "Present" } else { "None" },
+            if r.has_photoshop_irb {
+                "Present"
+            } else {
+                "None"
+            },
         );
         indicator_row(
             ui,
@@ -199,12 +206,18 @@ pub fn render_inspector_panel(
                     ui.end_row();
 
                     for seg in &r.segments {
-                        ui.label(RichText::new(format!("{} {}", seg.marker_hex, seg.name)).monospace().small());
+                        ui.label(
+                            RichText::new(format!("{} {}", seg.marker_hex, seg.name))
+                                .monospace()
+                                .small(),
+                        );
                         ui.label(RichText::new(format_bytes(seg.raw_bytes)).small());
 
                         let (label, color) = match seg.planned_action {
                             PlannedAction::Keep => ("KEEP", Color32::from_rgb(74, 222, 128)),
-                            PlannedAction::Sanitize => ("SANITIZE", Color32::from_rgb(251, 191, 36)),
+                            PlannedAction::Sanitize => {
+                                ("SANITIZE", Color32::from_rgb(251, 191, 36))
+                            }
                             PlannedAction::Strip => ("STRIP", Color32::from_rgb(248, 113, 113)),
                         };
                         ui.colored_label(color, RichText::new(label).strong().small());

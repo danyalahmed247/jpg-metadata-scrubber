@@ -61,8 +61,23 @@ pub fn clean_jpeg(data: &[u8]) -> Result<CleanResult> {
     for seg in &stream.segments {
         match seg.marker {
             // Required JPEG structural markers, tables, frame headers, and entropy scans: KEEP verbatim
-            0xD8 | 0xD9 | 0x01 | 0xC8 | 0xD0..=0xD7 | 0xDB | 0xC4 | 0xCC | 0xDD | 0xDC | 0xDE
-            | 0xDF | 0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF | 0xDA => {
+            0xD8
+            | 0xD9
+            | 0x01
+            | 0xC8
+            | 0xD0..=0xD7
+            | 0xDB
+            | 0xC4
+            | 0xCC
+            | 0xDD
+            | 0xDC
+            | 0xDE
+            | 0xDF
+            | 0xC0..=0xC3
+            | 0xC5..=0xC7
+            | 0xC9..=0xCB
+            | 0xCD..=0xCF
+            | 0xDA => {
                 out.extend_from_slice(seg.raw);
                 segments_kept += 1;
             }
@@ -206,7 +221,7 @@ mod tests {
     fn strips_c2pa_xmp_8bim_ducky_com_and_trailing_while_keeping_icc_and_adobe() {
         let mut jpeg = Vec::new();
         jpeg.extend_from_slice(&[0xFF, 0xD8]); // SOI
-        // APP0 JFIF + thumbnail
+                                               // APP0 JFIF + thumbnail
         let mut jfif = b"JFIF\0\x01\x01\x01\x01\x2C\x01\x2C\x01\x01".to_vec();
         jfif.extend_from_slice(&[0x11, 0x22, 0x33]);
         jpeg.extend_from_slice(&seg(0xE0, &jfif));
@@ -229,7 +244,9 @@ mod tests {
         jpeg.extend_from_slice(&seg(0xDB, &[0x00; 65]));
         jpeg.extend_from_slice(&seg(0xC0, &[8, 0, 1, 0, 1, 1, 1, 0x11, 0]));
         jpeg.extend_from_slice(&seg(0xC4, &[0x00; 20]));
-        jpeg.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, 0x7F]);
+        jpeg.extend_from_slice(&[
+            0xFF, 0xDA, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00, 0x7F,
+        ]);
         jpeg.extend_from_slice(&[0xFF, 0xD9]);
         jpeg.extend_from_slice(b"TRAILING_JUNK");
 
@@ -253,8 +270,8 @@ mod tests {
 
     #[test]
     fn cleans_real_sample_if_present() {
-        let sample_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../test_sample/IMG_7326.jpg");
+        let sample_path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test_sample/IMG_7326.jpg");
         if !sample_path.exists() {
             return;
         }

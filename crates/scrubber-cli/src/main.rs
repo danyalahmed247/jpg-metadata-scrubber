@@ -153,7 +153,13 @@ fn resolve_default_out_dir(paths: &[PathBuf]) -> Option<PathBuf> {
     }
 
     let common: PathBuf = first_components.iter().take(common_len).collect();
-    if common.parent().is_none() && common_len == 1 && matches!(first_components[0], Component::RootDir | Component::Prefix(_)) {
+    if common.parent().is_none()
+        && common_len == 1
+        && matches!(
+            first_components[0],
+            Component::RootDir | Component::Prefix(_)
+        )
+    {
         return None;
     }
 
@@ -255,7 +261,13 @@ fn run_clean(
         };
         println!("{}", serde_json::to_string_pretty(&summary).unwrap());
     } else {
-        print_clean_table(&outcomes, check_pixels, total_bytes_removed, succeeded, failed);
+        print_clean_table(
+            &outcomes,
+            check_pixels,
+            total_bytes_removed,
+            succeeded,
+            failed,
+        );
     }
 
     if failed > 0 {
@@ -333,9 +345,9 @@ fn clean_single_item(
 
     let target_out_dir = match shared_out_dir {
         Some(dir) => dir.to_path_buf(),
-        None => SafeOutputWriter::default_output_dir(
-            item.base_root.as_deref().unwrap_or(&input_path),
-        ),
+        None => {
+            SafeOutputWriter::default_output_dir(item.base_root.as_deref().unwrap_or(&input_path))
+        }
     };
 
     match SafeOutputWriter::write_cleaned(
