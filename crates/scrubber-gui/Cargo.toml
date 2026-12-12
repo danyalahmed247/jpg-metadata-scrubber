@@ -1,0 +1,20 @@
+[package]
+name = "scrubber-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "jpg-scrubber"
+path = "src/main.rs"
+
+[dependencies]
+scrubber-core = { path = "../scrubber-core" }
+eframe = { version = "0.30", default-features = false, features = ["glow", "default_fonts"] }
+egui = "0.30"
+rfd = "0.15"
+rayon = "1.10"
+open = "5"
+
+[build-dependencies]
+winres = "0.1"

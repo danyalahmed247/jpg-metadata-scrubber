@@ -1,0 +1,40 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Compiled Windows release binaries (rebuilt via ./scripts/build_windows.sh)
+# /dist/
+
+# Test samples & generated cleaned outputs
+test_sample/
+test_samples/
+cleaned/
+
+# Agent planning & handover documentation
+PLAN.md
+TASKS.md
+AGENTS.md
+CLAUDE.md
+.gemini/
+.claude/
+.cursor/
+
+# Sensitive files & credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*secret*
+*credential*
+
+# OS & editor artifacts
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
