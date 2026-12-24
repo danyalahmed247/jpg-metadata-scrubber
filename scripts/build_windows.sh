@@ -39,8 +39,21 @@ for exe in "$ROOT_DIR/dist/jpg-scrubber.exe" "$ROOT_DIR/dist/jpg-scrubber-cli.ex
     fi
 done
 
-file "$ROOT_DIR/dist/jpg-scrubber.exe" | grep -qE "PE32\+ executable \(GUI\) x86-64.*for MS Windows"
-file "$ROOT_DIR/dist/jpg-scrubber-cli.exe" | grep -qE "PE32\+ executable \(console\) x86-64.*for MS Windows"
+gui_file="$(file "$ROOT_DIR/dist/jpg-scrubber.exe")"
+cli_file="$(file "$ROOT_DIR/dist/jpg-scrubber-cli.exe")"
+
+for check in "PE32\+ executable" "MS Windows" "x86-64" "\(GUI\)"; do
+    echo "$gui_file" | grep -qE "$check" || {
+        echo "ERROR: Unexpected file output for jpg-scrubber.exe: $gui_file" >&2
+        exit 1
+    }
+done
+for check in "PE32\+ executable" "MS Windows" "x86-64" "\(console\)"; do
+    echo "$cli_file" | grep -qE "$check" || {
+        echo "ERROR: Unexpected file output for jpg-scrubber-cli.exe: $cli_file" >&2
+        exit 1
+    }
+done
 
 (
     cd "$ROOT_DIR/dist"
