@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Audit Cargo.lock against RustSec advisory database
         uses: rustsec/audit-check@v2
@@ -34,7 +34,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Review pull request dependencies for known vulnerabilities
         uses: actions/dependency-review-action@v4
