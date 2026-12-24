@@ -13,8 +13,8 @@ android {
         minSdk = 29
         targetSdk = 35
         // Kept in sync with Cargo.toml via scripts/bump_version.sh
-        versionName = "1.0.0"
-        versionCode = 1000099
+        versionName = "1.1.0-beta.1"
+        versionCode = 1010051
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

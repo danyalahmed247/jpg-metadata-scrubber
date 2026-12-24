@@ -2516,7 +2516,7 @@ dependencies = [
 
 [[package]]
 name = "scrubber-cli"
-version = "1.0.0"
+version = "1.1.0-beta.1"
 dependencies = [
  "clap",
  "jpeg-encoder",
@@ -2530,7 +2530,7 @@ dependencies = [
 
 [[package]]
 name = "scrubber-core"
-version = "1.0.0"
+version = "1.1.0-beta.1"
 dependencies = [
  "jpeg-decoder",
  "jpeg-encoder",
@@ -2542,7 +2542,7 @@ dependencies = [
 
 [[package]]
 name = "scrubber-ffi"
-version = "1.0.0"
+version = "1.1.0-beta.1"
 dependencies = [
  "jpeg-encoder",
  "scrubber-core",
@@ -2552,7 +2552,7 @@ dependencies = [
 
 [[package]]
 name = "scrubber-gui"
-version = "1.0.0"
+version = "1.1.0-beta.1"
 dependencies = [
  "eframe",
  "egui",
