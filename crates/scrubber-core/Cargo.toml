@@ -11,5 +11,5 @@ jpeg-decoder = "0.3"
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
-jpeg-encoder = "0.6"
+jpeg-encoder = "0.7"
 tempfile = "3"
