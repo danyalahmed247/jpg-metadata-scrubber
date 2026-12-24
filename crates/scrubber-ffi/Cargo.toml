@@ -15,7 +15,7 @@ path = "src/bin/uniffi-bindgen.rs"
 [dependencies]
 scrubber-core = { path = "../scrubber-core" }
 thiserror = "2"
-uniffi = { version = "0.28", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }
 
 [dev-dependencies]
 jpeg-encoder = "0.6"
