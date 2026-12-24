@@ -12,7 +12,7 @@ path = "src/main.rs"
 scrubber-core = { path = "../scrubber-core" }
 eframe = { version = "0.30", default-features = false, features = ["glow", "default_fonts"] }
 egui = "0.30"
-rfd = "0.15"
+rfd = "0.18"
 rayon = "1.10"
 open = "5"
 
