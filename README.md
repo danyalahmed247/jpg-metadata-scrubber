@@ -1,6 +1,12 @@
 # JPG Scrubber — Multi-Platform JPEG Metadata & C2PA Scrubber
 
+[![CI](https://github.com/danyalahmed247/jpg-metadata-scrubber/actions/workflows/ci.yml/badge.svg)](https://github.com/danyalahmed247/jpg-metadata-scrubber/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/danyalahmed247/jpg-metadata-scrubber?include_prereleases&label=release)](https://github.com/danyalahmed247/jpg-metadata-scrubber/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A fast, offline, privacy-first utility for **Windows 10/11**, **Linux (CLI)**, and **Android phones (`app.jpgscrubber`)** that **losslessly removes metadata—including C2PA Content Credentials ("AI watermarks" / provenance manifests), Adobe Photoshop editing history, IPTC AI source tags, EXIF, XMP, comments, and embedded preview thumbnails—from JPEG (`.jpg` / `.jpeg`) files**.
+
+Download prebuilt binaries and signed Android APKs from the **[GitHub Releases](https://github.com/danyalahmed247/jpg-metadata-scrubber/releases)** page.
 
 ---
 
@@ -140,3 +146,11 @@ git push origin main --follow-tags
 The deterministic Android `versionCode` formula enforced by `scripts/bump_version.sh` is:
 `MAJOR * 1_000_000 + MINOR * 10_000 + PATCH * 100 + STAGE`
 (`alpha.N` → `01..49`, `beta.N` → `51..79`, `rc.N` → `81..98`, stable → `99`).
+
+---
+
+## Contributing, Security & License
+
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and non-negotiable invariants.
+- **Security:** Report vulnerabilities privately via [GitHub Security Advisories](SECURITY.md).
+- **License:** Licensed under the [MIT License](LICENSE).

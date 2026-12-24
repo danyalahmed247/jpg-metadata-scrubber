@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report a bug on Android, Windows GUI, or CLI
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android App (app.jpgscrubber)
+        - Windows GUI (jpg-scrubber.exe)
+        - CLI (Windows / Linux)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App / Binary Version
+      description: On Android, open Settings → Copy Build Info and paste the version line here.
+      placeholder: e.g., v1.1.0-beta.1 (1010051)
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Device / OS
+      placeholder: e.g., Pixel 8 / Android 15, or Windows 11 24H2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: verify_pixels
+    attributes:
+      label: Verify Bit-Exact Pixels (SHA-256)
+      options:
+        - Enabled (default)
+        - Disabled
+        - Not sure / N/A
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug, any error message, and how it differs from what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Select a JPEG from ...
+        2. Tap ...
+        3. See error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample_info
+    attributes:
+      label: Sample File Details (optional)
+      description: Camera/app source, approximate resolution/size, or output of `jpg-scrubber-cli inspect`. Do NOT attach private photos unless stripped of sensitive info.
