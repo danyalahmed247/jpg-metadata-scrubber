@@ -112,8 +112,8 @@ jobs:
             cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o android/app/src/main/jniLibs build --release -p scrubber-ffi
             readelf -l android/app/src/main/jniLibs/arm64-v8a/libscrubber_ffi.so | grep LOAD
             readelf -l android/app/src/main/jniLibs/x86_64/libscrubber_ffi.so | grep LOAD
-            ./gradlew -p android :app:assembleDebug --no-daemon
+            ./android/gradlew -p android :app:assembleDebug --no-daemon
           fi
 
       - name: Run Android lint and JVM unit tests
-        run: ./gradlew -p android lintDebug testDebugUnitTest --no-daemon
+        run: ./android/gradlew -p android lintDebug testDebugUnitTest --no-daemon
