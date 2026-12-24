@@ -3,6 +3,7 @@ members = [
     "crates/scrubber-core",
     "crates/scrubber-cli",
     "crates/scrubber-gui",
+    "crates/scrubber-ffi",
 ]
 resolver = "2"
 
