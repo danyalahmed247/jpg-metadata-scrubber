@@ -87,7 +87,7 @@ jobs:
 
       - name: Cache Gradle packages
         if: steps.meta.outputs.has_android == 'true'
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Install cargo-ndk
         if: steps.meta.outputs.has_android == 'true'
