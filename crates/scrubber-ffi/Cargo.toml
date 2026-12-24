@@ -18,4 +18,4 @@ thiserror = "2"
 uniffi = { version = "0.28", features = ["cli"] }
 
 [dev-dependencies]
-jpeg-encoder = "0.6"
+jpeg-encoder = "0.7"

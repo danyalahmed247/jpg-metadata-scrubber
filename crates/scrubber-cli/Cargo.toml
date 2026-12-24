@@ -17,5 +17,5 @@ serde_json = "1"
 walkdir = "2"
 
 [dev-dependencies]
-jpeg-encoder = "0.6"
+jpeg-encoder = "0.7"
 tempfile = "3"
