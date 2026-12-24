@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer rounded photo frame -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M31,32h34c3.31,0 6,2.69 6,6v30c0,3.31 -2.69,6 -6,6H31c-3.31,0 -6,-2.69 -6,-6V38c0,-3.31 2.69,-6 6,-6z" />
+
+    <!-- Inner dark sky area -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M31,37h34c0.55,0 1,0.45 1,1v30c0,0.55 -0.45,1 -1,1H31c-0.55,0 -1,-0.45 -1,-1V38c0,-0.55 0.45,-1 1,-1z" />
+
+    <!-- Sun dot -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M40,47a4,4 0 1,0 8,0a4,4 0 1,0 -8,0z" />
+
+    <!-- Mountain silhouette -->
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M30,66l11,-13l8,9l6,-7l11,11z" />
+
+    <!-- Shield badge (metadata scrubbed / verified) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M69,48l13,5v9c0,8.2 -5.5,14.8 -13,17c-7.5,-2.2 -13,-8.8 -13,-17v-9l13,-5z" />
+    <path
+        android:fillColor="#0F172A"
+        android:fillAlpha="0.2"
+        android:pathData="M69,48v31c7.5,-2.2 13,-8.8 13,-17v-9l-13,-5z" />
+
+    <!-- Checkmark inside shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M66.7,67.6l-4.5,-4.5l1.9,-1.9l2.6,2.6l6.7,-6.7l1.9,1.9l-8.6,8.6z" />
+</vector>
