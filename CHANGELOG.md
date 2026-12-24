@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0-beta.1] - 2026-12-24
+### Added
+- **Android phone app (`app.jpgscrubber`):** Native Jetpack Compose Material 3 app (Android 10+ / API 29+) producing direct release-signed `arm64-v8a` and `universal` `.apk` builds with **zero `INTERNET` and zero broad storage permissions**.
+  - Batch queue UI with dynamic Material 3 theming, metadata badges (`C2PA`, `AI Tag`, `Photoshop 8BIM`, `Ducky`, `EXIF/XMP`), preserved color/DPI pills, and live progress/verification status.
+  - Binary JPEG Segment Inspector bottom sheet and Settings/Diagnostics sheet displaying exact version name, `versionCode`, and native engine version with clipboard copy.
+  - Instant OS Share-Sheet scrubbing overlay (`ShareScrubActivity`) for one-tap clean & re-share or save to `Pictures/JPGScrubber`.
+  - Read-only `Uri` ingestion (Photo Picker, SAF files, recursive SAF folders) and non-destructive outputs (`MediaStore` `IS_PENDING = 1 -> 0`, collision-suffixed SAF writer, ephemeral `FileProvider` share cache).
+- **Format-aware UniFFI native bridge (`crates/scrubber-ffi`):** Exports `engine_version`, `detect_media_format`, `inspect_media`, and `clean_media` to Kotlin via UniFFI with 16 KB ELF `LOAD` segment alignment (`-Wl,-z,max-page-size=16384`) for Android 15/16 compatibility.
+- **CI/CD & release automation:** Added `scripts/bump_version.sh` (deterministic SemVer ↔ Android `versionCode` sync), `scripts/generate_keystore.sh`, `scripts/build_android.sh` (16 KB ELF alignment, zero-permission `aapt2` audit, `apksigner` verification), Android instrumentation test suite (`ScrubberInstrumentationTest`), and GitHub Actions workflows (`.github/workflows/ci.yml` and `release.yml`).
+
+### Changed
+- **Peak memory optimization (`scrubber-core/src/verifier.rs`):** Reduced peak RAM during bit-exact SHA-256 pixel verification by ~50% by hashing and dropping the first decoded buffer before decoding the cleaned output.
+- **Documentation (`README.md`):** Updated with multi-platform quick start (Windows GUI, Windows/Linux CLI, Android APK sideloading/upgrade guide), signing setup, and release instructions.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added
