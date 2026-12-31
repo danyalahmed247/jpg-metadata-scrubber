@@ -107,7 +107,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     // Required by UniFFI Kotlin bindings
-    implementation("net.java.dev.jna:jna:5.14.0@aar")
+    implementation("net.java.dev.jna:jna:5.19.1@aar")
 
     debugImplementation(libs.androidx.ui.tooling)
 
